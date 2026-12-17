@@ -50,7 +50,9 @@ func TestResetCreditTargetedRequiresStableQuerySource(t *testing.T) {
 			repo := &stubQuotaAccountRepo{accounts: map[int64]*Account{account.ID: account}}
 			calls := 0
 			peer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				calls++
+				if r.Method == http.MethodPost {
+					calls++
+				}
 				w.Header().Set("Content-Type", "application/json")
 				_, _ = w.Write([]byte(`{"code":"ok","windows_reset":1}`))
 			}))

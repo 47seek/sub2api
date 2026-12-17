@@ -32,7 +32,7 @@ type openAIInvalidEncryptedContentSignal struct {
 
 func (e *openAIInvalidEncryptedContentSignal) Error() string { return e.message }
 
-func isOpenAIInvalidEncryptedContentError(payload []byte, message string) bool {
+func isOpenAIInvalidEncryptedContentPayload(payload []byte, message string) bool {
 	code := extractUpstreamErrorCode(payload)
 	if code == "" {
 		code = gjson.GetBytes(payload, "response.error.code").String()
@@ -48,7 +48,7 @@ func isOpenAIInvalidEncryptedContentError(payload []byte, message string) bool {
 
 func newOpenAIInvalidEncryptedContentSignal(account *Account, payload []byte, message string) *openAIInvalidEncryptedContentSignal {
 	if !account.IsOpenAIOAuthLike() || account.GetCodexFingerprintMode() != codexFingerprintDevice ||
-		!isOpenAIInvalidEncryptedContentError(payload, message) {
+		!isOpenAIInvalidEncryptedContentPayload(payload, message) {
 		return nil
 	}
 	return &openAIInvalidEncryptedContentSignal{payload: append([]byte(nil), payload...), message: message}

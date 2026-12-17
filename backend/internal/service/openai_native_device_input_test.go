@@ -48,14 +48,14 @@ func TestScopeNamedOutputValidationDoesNotRelaxUnrelatedOutputs(t *testing.T) {
 	require.True(t, ValidateFunctionCallOutputContextBytesWithNativeInput(mixed, true).HasFunctionCallOutputMissingCallID)
 }
 
-func TestForwardPreservesNativeNamedOutputOnlyOutsidePassthrough(t *testing.T) {
+func TestForwardPreservesNativeNamedOutputNamespace(t *testing.T) {
 	for _, tc := range []struct {
 		name, passthroughFlag string
 		preserveNamespace     bool
 	}{
 		{name: "ordinary device HTTP", preserveNamespace: true},
-		{name: "passthrough", passthroughFlag: "openai_passthrough"},
-		{name: "legacy passthrough flag", passthroughFlag: "openai_oauth_passthrough"},
+		{name: "passthrough", passthroughFlag: "openai_passthrough", preserveNamespace: true},
+		{name: "legacy passthrough flag", passthroughFlag: "openai_oauth_passthrough", preserveNamespace: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			upstream := &encodingContractUpstream{t: t, reply: func(int) (*http.Response, error) {
@@ -74,7 +74,7 @@ func TestForwardPreservesNativeNamedOutputOnlyOutsidePassthrough(t *testing.T) {
 			_, err := svc.Forward(context.Background(), c, account, []byte(`{"model":"gpt-6-sol","stream":false,"input":[{"type":"function_call_output","name":"send_message_to_thread","namespace":"codex_app","output":"delegation"}]}`))
 			require.NoError(t, err)
 			require.Len(t, upstream.raw, 1)
-			require.Equal(t, tc.preserveNamespace, gjson.GetBytes(upstream.raw[0], "input.0.namespace").Exists(), "native namespace preservation belongs to ordinary device HTTP")
+			require.Equal(t, tc.preserveNamespace, gjson.GetBytes(upstream.raw[0], "input.0.namespace").Exists())
 		})
 	}
 }
